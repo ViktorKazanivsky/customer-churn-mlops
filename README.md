@@ -93,3 +93,21 @@ docker run -p 8000:8000 customer-churn-api
 ## Обмеження
 
 Препроцесинг (`pd.get_dummies`) виконується над одним запитом, тому ознаки вирівнюються під колонки навчання через `reindex`. Препроцесинг не збережено як окремий артефакт.
+
+
+
+
+## CI/CD
+
+Проєкт використовує GitHub Actions workflow `MLOps CI`.
+
+Pipeline виконує:
+- встановлення залежностей;
+- перевірку Python-коду;
+- тести;
+- валідацію даних;
+- створення версії датасету;
+- smoke training;
+- Docker build.
+
+![MLOps CI](https://github.com/ViktorKazanivsky/customer-churn-mlops/actions/workflows/mlops-ci.yml/badge.svg)
