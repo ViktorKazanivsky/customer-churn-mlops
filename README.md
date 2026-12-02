@@ -111,3 +111,21 @@ Pipeline виконує:
 - Docker build.
 
 ![MLOps CI](https://github.com/ViktorKazanivsky/customer-churn-mlops/actions/workflows/mlops-ci.yml/badge.svg)
+
+
+
+
+
+## Monitoring and retraining
+
+API логує inference-запити в `logs/predictions.jsonl`.
+
+Drift detection запускається командою:
+
+```powershell
+python src/detect_drift.py
+```
+
+Звіт зберігається у `reports/drift_report.json`.
+
+Політика перенавчання описана у `reports/retraining_policy.md`.

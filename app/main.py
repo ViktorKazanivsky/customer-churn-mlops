@@ -1,3 +1,5 @@
+import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
@@ -6,6 +8,7 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 MODEL_PATH = Path("models/latest_model.joblib")
+LOG_PATH = Path("logs/predictions.jsonl")
 
 app = FastAPI(title="Customer Churn Prediction API")
 model = None
@@ -21,6 +24,18 @@ class ChurnRequest(BaseModel):
     Contract: str = "Month-to-month"
     MonthlyCharges: float = 70.0
     TotalCharges: float = 850.0
+
+
+def log_prediction(payload: dict, prediction: int, probability: float):
+    LOG_PATH.parent.mkdir(exist_ok=True)
+    record = {
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "features": payload,
+        "prediction": prediction,
+        "churn_probability": probability,
+    }
+    with open(LOG_PATH, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
 @app.on_event("startup")
@@ -43,6 +58,10 @@ def predict(payload: ChurnRequest):
     df = df.reindex(columns=model.feature_names_in_, fill_value=0)
     prediction = int(model.predict(df)[0])
     probability = float(model.predict_proba(df)[0][1])
+
+    payload_dict = payload.model_dump()
+    log_prediction(payload_dict, prediction, probability)
+
     return {
         "churn_prediction": prediction,
         "churn_probability": round(probability, 4),

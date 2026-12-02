@@ -9,3 +9,4 @@ models/*.joblib
 mlruns/
 mlartifacts/
 mlflow.db
+logs/*.jsonl
